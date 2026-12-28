@@ -50,7 +50,15 @@ const authorSlice = createSlice({
             })
             .addCase(fetchAuthor.fulfilled, (state, action) => {
                 state.loading = false;
-                state.authors = action.payload;
+                if (Array.isArray(action.payload)) {
+                    state.authors = action.payload;
+                } else {
+                    state.authors = [];
+                    state.error =
+                        typeof action.payload === "string"
+                            ? action.payload
+                            : "Failed to load authors";
+                }
             })
             .addCase(fetchAuthor.rejected, (state, action) => {
                 state.loading = false;
@@ -58,7 +66,10 @@ const authorSlice = createSlice({
             })
             .addCase(createAuthor.fulfilled, (state, action) => {
                 state.loading = false;
-                state.authors.push(action.payload);
+                if (!Array.isArray(state.authors)) state.authors = [];
+                if (action.payload && typeof action.payload === "object") {
+                    state.authors.push(action.payload);
+                }
             })
             .addCase(createAuthor.rejected, (state, action) => {
                 state.loading = false;
@@ -66,6 +77,10 @@ const authorSlice = createSlice({
             })
             .addCase(deleteAuthor.fulfilled, (state, action) => {
                 state.loading = false;
+                if (!Array.isArray(state.authors)) {
+                    state.authors = [];
+                    return;
+                }
                 state.authors = state.authors.filter((a) => a.author_id !== action.payload);
             })
             .addCase(deleteAuthor.rejected, (state, action) => {

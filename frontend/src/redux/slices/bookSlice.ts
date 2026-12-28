@@ -95,13 +95,13 @@ export const bookSlice=createSlice({
         })
         .addCase(fetchBooks.fulfilled, (state, action) => {
             state.loading = false;
-            if (action.payload && action.payload.books) {
+            if (action.payload && Array.isArray(action.payload.books)) {
                 state.books = action.payload.books;
-                const p =  action.payload;
+                const p = action.payload;
                 state.totalBooks = Number(p.totalBooks ?? p.total ?? 0);
                 state.totalPages = Math.max(1, Number(p.totalPages ?? 1));
-                state.page = Number(p.page);
-                state.limit = Number(p.limit );
+                state.page = Number(p.page ?? 1);
+                state.limit = Number(p.limit ?? 3);
             } else {
                 state.books = Array.isArray(action.payload) ? action.payload : [];
             }

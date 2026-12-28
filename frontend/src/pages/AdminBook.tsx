@@ -49,8 +49,12 @@ export function AdminBooks() {
         dispatch(fetchCategories());
     }, [dispatch, page, limit, search]);
 
-    const lowStockCount = books.filter((b) => b && b.stock > 0 && b.stock <= 5).length;
-    const outOfStockCount = books.filter((b) => b && b.stock === 0).length;
+    const safeBooks = Array.isArray(books) ? books : [];
+    const safeAuthors = Array.isArray(authors) ? authors : [];
+    const safeCategories = Array.isArray(categories) ? categories : [];
+
+    const lowStockCount = safeBooks.filter((b) => b && b.stock > 0 && b.stock <= 5).length;
+    const outOfStockCount = safeBooks.filter((b) => b && b.stock === 0).length;
 
     const resetForm = () => {
         setEditId(null);
@@ -247,7 +251,7 @@ export function AdminBooks() {
                                     value={authorId}
                                     required
                                     onChange={(e) => setAuthorId(e.target.value)}
-                                    options={authors.map((author) => ({
+                                    options={safeAuthors.map((author) => ({
                                         value: String(author.author_id),
                                         label: author.name,
                                     }))}
@@ -259,7 +263,7 @@ export function AdminBooks() {
                                     value={categoryId}
                                     required
                                     onChange={(e) => setCategoryId(e.target.value)}
-                                    options={categories.map((cate) => ({
+                                    options={safeCategories.map((cate) => ({
                                         value: String(cate.category_id),
                                         label: cate.name,
                                     }))}
@@ -346,7 +350,7 @@ export function AdminBooks() {
                     <BookSkeletonGrid count={3} />
                 ) : (
                     <div className="row stagger-grid" key={`${page}-${search}`}>
-                        {books?.filter(Boolean).map((book) => (
+                        {safeBooks.filter(Boolean).map((book) => (
                             <BookCard key={book.book_id} book={book}>
                                 <div className="d-flex gap-2">
                                     <Button

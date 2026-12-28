@@ -53,7 +53,11 @@ function Home() {
         };
     }, []);
 
-    const filteredBooks = books?.filter(Boolean).filter((book) => {
+    const safeBooks = Array.isArray(books) ? books : [];
+    const safeCategories = Array.isArray(categories) ? categories : [];
+    const safeAuthors = Array.isArray(authors) ? authors : [];
+
+    const filteredBooks = safeBooks.filter(Boolean).filter((book) => {
         const categoryMatch =
             selectedCategory === "ALL" ||
             !selectedCategory ||
@@ -208,7 +212,7 @@ function Home() {
                             }}
                         >
                             <option value="ALL">All Categories</option>
-                            {categories?.map((cat) => (
+                            {safeCategories.map((cat) => (
                                 <option key={cat.category_id} value={cat.name}>
                                     {cat.name}
                                 </option>
@@ -233,7 +237,7 @@ function Home() {
                             }}
                         >
                             <option value="ALL">All Authors</option>
-                            {authors?.map((a) => (
+                            {safeAuthors.map((a) => (
                                 <option key={a.author_id} value={a.name}>
                                     {a.name}
                                 </option>

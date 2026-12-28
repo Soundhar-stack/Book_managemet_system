@@ -129,7 +129,7 @@ export function FetchAuthorr() {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {authors && authors.length > 0 ? (
+                                    {Array.isArray(authors) && authors.length > 0 ? (
                                         authors.map((auth) => (
                                             <tr key={auth.author_id}>
                                                 <td>

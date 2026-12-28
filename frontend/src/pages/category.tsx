@@ -128,7 +128,7 @@ export function Fetchcate() {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {categories && categories.length > 0 ? (
+                                    {Array.isArray(categories) && categories.length > 0 ? (
                                         categories.map((cate) => (
                                             <tr key={cate.category_id}>
                                                 <td>

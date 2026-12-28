@@ -50,7 +50,15 @@ const categorySlice = createSlice({
             })
             .addCase(fetchCategories.fulfilled, (state, action) => {
                 state.loading = false;
-                state.categories = action.payload;
+                if (Array.isArray(action.payload)) {
+                    state.categories = action.payload;
+                } else {
+                    state.categories = [];
+                    state.error =
+                        typeof action.payload === "string"
+                            ? action.payload
+                            : "Failed to load categories";
+                }
             })
             .addCase(fetchCategories.rejected, (state, action) => {
                 state.loading = false;
@@ -58,7 +66,10 @@ const categorySlice = createSlice({
             })
             .addCase(createCategory.fulfilled, (state, action) => {
                 state.loading = false;
-                state.categories.push(action.payload);
+                if (!Array.isArray(state.categories)) state.categories = [];
+                if (action.payload && typeof action.payload === "object") {
+                    state.categories.push(action.payload);
+                }
             })
             .addCase(createCategory.rejected, (state, action) => {
                 state.loading = false;
@@ -66,6 +77,10 @@ const categorySlice = createSlice({
             })
             .addCase(deleteCategory.fulfilled, (state, action) => {
                 state.loading = false;
+                if (!Array.isArray(state.categories)) {
+                    state.categories = [];
+                    return;
+                }
                 state.categories = state.categories.filter((c) => c.category_id !== action.payload);
             })
             .addCase(deleteCategory.rejected, (state, action) => {
