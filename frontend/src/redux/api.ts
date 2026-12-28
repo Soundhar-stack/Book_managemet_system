@@ -1,4 +1,5 @@
 import { createApi,fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { API_BASE_URL } from "../api/axios";
 interface OrderResponse {
     order: any[];
     totalBooks: number;
@@ -9,7 +10,7 @@ interface OrderResponse {
 export const orderApi=createApi({
     reducerPath:"orderApi",
     baseQuery:fetchBaseQuery({
-        baseUrl: "http://localhost:5000/api",
+        baseUrl: API_BASE_URL,
     }),
      tagTypes: ["Orders"],
     keepUnusedDataFor: 60,
