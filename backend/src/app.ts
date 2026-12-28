@@ -22,7 +22,7 @@ app.get("/", (req, res) => {
 app.use(express.json());
 
 app.use(cors({
-    origin: ["http://localhost:5173", "https://book-management-system.vercel.app"],
+    origin: ["http://localhost:5173", "https://book-managemet-system.vercel.app"],
     credentials: true,
 }));
 
