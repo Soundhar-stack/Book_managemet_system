@@ -2,13 +2,8 @@ import { pool } from "../config/db.js";
 
 export class CategoryRepository {
     async getAllCategories() {
-        try{
         const result = await pool.query(`SELECT * FROM categories`);
         return result.rows;
-         }
-        catch(err:any){
-            return err?.message
-        }
     }
 
     async deleteCategory(categoryId: number) {

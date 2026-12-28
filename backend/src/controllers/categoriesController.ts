@@ -7,12 +7,12 @@ export class CategoriesController {
     private categoryService = new CategoryService();
 
     @Get("/categories")
-    async getCategories() {
+    async getCategories(@Res() res: Response) {
         try {
             const categories = await this.categoryService.fetchAllCategories();
-            return categories;
+            return res.status(200).json(categories);
         } catch (error: any) {
-            return error.message;
+            return res.status(500).json({ message: error.message });
         }
     }
 

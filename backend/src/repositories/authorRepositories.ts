@@ -2,13 +2,8 @@ import { pool } from "../config/db.js";
 
 export class AuthorRepository {
     async getAllAuthors() {
-        try{
         const result = await pool.query(`SELECT * FROM authors`);
         return result.rows;
-        }
-        catch(err:any){
-            return err?.message
-        }
     }
 
     async deleteAuthor(authorId: number) {

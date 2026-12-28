@@ -1,4 +1,5 @@
-import { JsonController, Get, Param, Post, Body, Put, Delete, QueryParam, UseBefore } from "routing-controllers";
+import { JsonController, Get, Param, Post, Body, Put, Delete, QueryParam, UseBefore, Res } from "routing-controllers";
+import type { Response } from "express";
 import { BookService } from "../services/bookService.js";
 import type { BookDto } from "../types/bookDto.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
@@ -8,15 +9,20 @@ export class BookController {
     private bookService = new BookService();
 
     @Get("/books")
-    async getBooks(@QueryParam("page") page?: number, @QueryParam("limit") limit?: number,@QueryParam("search")search?:string) {
+    async getBooks(
+        @Res() res: Response,
+        @QueryParam("page") page?: number,
+        @QueryParam("limit") limit?: number,
+        @QueryParam("search") search?: string
+    ) {
         try {
-            const pp=Number(page)
-            const li=Number(limit)
-            const searchText=search || ""
-            const books = await this.bookService.fetchAllBooks(pp, li,searchText);
-            return books;
+            const pp = Number(page || 1);
+            const li = Number(limit || 3);
+            const searchText = search || "";
+            const books = await this.bookService.fetchAllBooks(pp, li, searchText);
+            return res.status(200).json(books);
         } catch (err: any) {
-            return { message: err?.message || "Failed to fetch books" };
+            return res.status(500).json({ message: err?.message || "Failed to fetch books" });
         }
     }
 

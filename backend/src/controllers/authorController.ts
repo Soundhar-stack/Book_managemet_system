@@ -7,12 +7,12 @@ export class AuthorController {
     private authorService = new AuthorService();
 
     @Get("/authors")
-    async getAuthors(@QueryParam("search") search?: string) {
+    async getAuthors(@Res() res: Response, @QueryParam("search") _search?: string) {
         try {
             const authors = await this.authorService.fetchAllAuthors();
-            return authors;
+            return res.status(200).json(authors);
         } catch (error: any) {
-            return error.message;
+            return res.status(500).json({ message: error.message });
         }
     }
 

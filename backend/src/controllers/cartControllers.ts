@@ -1,4 +1,5 @@
-import { JsonController, Get, Post, Body, Put, Param, Delete } from "routing-controllers";
+import { JsonController, Get, Post, Body, Put, Param, Delete, Res } from "routing-controllers";
+import type { Response } from "express";
 import { CartService } from "../services/cartServices.js";
 
 @JsonController("/api")
@@ -6,12 +7,12 @@ export class CartController {
     private cartService = new CartService();
 
     @Get("/cart")
-    async fetchCart() {
+    async fetchCart(@Res() res: Response) {
         try {
             const cart = await this.cartService.fetchCartItems();
-            return cart;
+            return res.status(200).json(cart);
         } catch (error: any) {
-            return error.message;
+            return res.status(500).json({ message: error.message });
         }
     }
 

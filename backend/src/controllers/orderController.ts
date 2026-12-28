@@ -1,46 +1,45 @@
-import { JsonController, Get,Post, Body, Param,QueryParam} from "routing-controllers";
-import type{ CreateOrderData,CreateOrderItemData } from '../types/orderDto.js';
+import { JsonController, Get, Post, Body, QueryParam, Res } from "routing-controllers";
+import type { Response } from "express";
+import type { CreateOrderData, CreateOrderItemData } from "../types/orderDto.js";
+import { OrderService } from "../services/orderservice.js";
 
-
-import { OrderService,} from "../services/orderservice.js";
-@JsonController("/api/orders")
+@JsonController("/api")
 export class OrderController {
     private orderService = new OrderService();
-    
-    @Post("/")
-    async createOrder(@Body() data: CreateOrderData) {
+
+    @Post("/orders")
+    async createOrder(@Body() data: CreateOrderData, @Res() res: Response) {
         try {
-            return await this.orderService.createOrder(data);
+            const order = await this.orderService.createOrder(data);
+            return res.status(201).json(order);
         } catch (error: any) {
-            return { error: error.message || "Failed to create order" };
+            return res.status(500).json({ message: error.message || "Failed to create order" });
         }
     }
 
-    @Post("/items")
-    async createOrderItem(@Body() data: CreateOrderItemData) {
+    @Post("/orders/items")
+    async createOrderItem(@Body() data: CreateOrderItemData, @Res() res: Response) {
         try {
-            return await this.orderService.createOrderItem(data);
+            const item = await this.orderService.createOrderItem(data);
+            return res.status(201).json(item);
         } catch (error: any) {
-            return { error: error.message || "Failed to create order item" };
+            return res.status(500).json({ message: error.message || "Failed to create order item" });
         }
     }
 
-    @Get("/")
-    async getOrders(@QueryParam("page") page?: number, @QueryParam("limit") limit?: number) {
+    @Get("/orders")
+    async getOrders(
+        @Res() res: Response,
+        @QueryParam("page") page?: number,
+        @QueryParam("limit") limit?: number
+    ) {
         try {
-             const pp=Number(page)
-            const li=Number(limit)
-            return await this.orderService.getOrders(pp,li);
+            const pp = Number(page || 1);
+            const li = Number(limit || 3);
+            const orders = await this.orderService.getOrders(pp, li);
+            return res.status(200).json(orders);
         } catch (error: any) {
-            return { error: error.message || "Failed to fetch orders" };
+            return res.status(500).json({ message: error.message || "Failed to fetch orders" });
         }
     }
-    //    @Get("/")
-    // async getOrders() {
-    //     try {
-    //         return await this.orderService.getOrders();
-    //     } catch (error: any) {
-    //         return { error: error.message || "Failed to fetch orders" };
-    //     }
-    // }
 }

@@ -2,15 +2,10 @@ import { pool } from "../config/db.js";
 
 export class CartRepository {
     async getCart() {
-        try{
         const result = await pool.query(`SELECT c.cart_item_id,b.book_id,b.title,b.price,b.stock,
             c.quantity,(b.price*c.quantity) as total_price FROM cart_items c
             JOIN books b ON c.book_id=b.book_id where c.cart_id=1`);
         return result.rows;
-         }
-        catch(err:any){
-            return err?.message
-        }
     }
 
     async addToCart(bookId: number, quantity: number) {
