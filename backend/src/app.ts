@@ -19,7 +19,8 @@ app.get("/", (req, res) => {
 });
 
 // Middleware
-app.use(express.json());
+// Do NOT add app.use(express.json()) here — routing-controllers parses JSON bodies itself.
+// Parsing twice throws "InternalServerError: stream is not readable" on POST/PUT routes.
 
 app.use(cors({
     origin: ["http://localhost:5173", "https://book-managemet-system.vercel.app"],
