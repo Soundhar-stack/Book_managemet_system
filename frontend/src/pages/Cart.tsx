@@ -56,8 +56,10 @@ function Cart() {
         setToast({ message: "Cart cleared", type: "success" });
     };
 
+    const safeItems = Array.isArray(items) ? items : [];
+
     const handleCheckout = () => {
-        const outOfStockItem = items.find(
+        const outOfStockItem = safeItems.find(
             (item) => item.stock === 0 || item.quantity > item.stock
         );
         if (outOfStockItem) {
@@ -70,11 +72,11 @@ function Cart() {
         navigate("/checkout");
     };
 
-    const total = items.reduce(
+    const total = safeItems.reduce(
         (sum, item) => sum + Number(item.price) * item.quantity,
         0
     );
-    const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
+    const itemCount = safeItems.reduce((sum, item) => sum + item.quantity, 0);
 
     return (
         <div className="app-shell">
@@ -99,7 +101,7 @@ function Cart() {
                                 : `${itemCount} item${itemCount === 1 ? "" : "s"} in your bag`}
                         </p>
                     </div>
-                    {items.length > 0 && (
+                    {safeItems.length > 0 && (
                         <Button
                             variant="outline-danger"
                             onClick={() => setShowClearModal(true)}
@@ -112,7 +114,7 @@ function Cart() {
 
                 {error && <div className="alert alert-danger rounded-3">{error}</div>}
 
-                {loading && items.length === 0 && (
+                {loading && safeItems.length === 0 && (
                     <div className="row g-4">
                         <div className="col-lg-8">
                             {[1, 2].map((n) => (
@@ -132,7 +134,7 @@ function Cart() {
                     </div>
                 )}
 
-                {!loading && items.length === 0 && (
+                {!loading && safeItems.length === 0 && (
                     <div className="surface-card text-center py-5 px-3">
                         <div
                             className="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle float-slow"
@@ -169,10 +171,10 @@ function Cart() {
                     </div>
                 )}
 
-                {items.length > 0 && (
+                {safeItems.length > 0 && (
                     <div className="row g-4">
                         <div className="col-lg-8 stagger-grid">
-                            {items.map((item) => (
+                            {safeItems.map((item) => (
                                 <div
                                     key={item.cart_item_id}
                                     className={`surface-card p-3 p-md-4 mb-3 cart-item-card ${

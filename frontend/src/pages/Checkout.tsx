@@ -40,7 +40,9 @@ export function Checkout() {
         };
     }, [dispatch]);
 
-    const total = items.reduce(
+    const safeItems = Array.isArray(items) ? items : [];
+
+    const total = safeItems.reduce(
         (sum, item) => sum + Number(item.price) * item.quantity,
         0
     );
@@ -80,7 +82,7 @@ export function Checkout() {
     };
 
     const handleBuynow = async () => {
-        if (items.length === 0) {
+        if (safeItems.length === 0) {
             setToast({ message: "Your cart is empty", type: "error" });
             return;
         }
@@ -95,7 +97,7 @@ export function Checkout() {
             }).unwrap();
 
             const newOrderId = orderRes.order_id;
-            for (const item of items) {
+            for (const item of safeItems) {
                 await createOrderItem({
                     order_id: newOrderId,
                     book_id: item.book_id,
@@ -160,7 +162,7 @@ export function Checkout() {
                     <div className="col-lg-8">
                         <div className="surface-card p-4 mb-4">
                             <h5 className="fw-bold mb-3">Order Items</h5>
-                            {items.length === 0 ? (
+                            {safeItems.length === 0 ? (
                                 <p className="text-muted mb-0">No items in cart.</p>
                             ) : (
                                 <div className="table-responsive">
@@ -174,7 +176,7 @@ export function Checkout() {
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {items.map((item) => (
+                                            {safeItems.map((item) => (
                                                 <tr key={item.cart_item_id}>
                                                     <td className="fw-semibold">{item.title}</td>
                                                     <td className="text-center">{item.quantity}</td>
@@ -252,7 +254,7 @@ export function Checkout() {
                                 variant="success"
                                 className="btn-add-cart w-100 py-2"
                                 onClick={handleBuynow}
-                                disabled={submitting || items.length === 0}
+                                disabled={submitting || safeItems.length === 0}
                             >
                                 {submitting ? "Placing Order..." : "Buy Now"}
                             </Button>

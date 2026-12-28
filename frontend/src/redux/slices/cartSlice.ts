@@ -82,7 +82,15 @@ const cartSlice = createSlice({
 
             .addCase(fetchCart.fulfilled, (state, action) => {
                 state.loading = false;
-                state.items = action.payload;
+                if (Array.isArray(action.payload)) {
+                    state.items = action.payload;
+                } else {
+                    state.items = [];
+                    state.error =
+                        typeof action.payload === "string"
+                            ? action.payload
+                            : "Failed to load cart";
+                }
             })
 
             .addCase(fetchCart.rejected, (state, action) => {
@@ -97,11 +105,18 @@ const cartSlice = createSlice({
             .addCase(addToCart.fulfilled, (state, action) => {
                 state.loading = false;
                 const newItem = action.payload;
-                const existingItemIndex = state.items.findIndex( (item) => item.cart_item_id === newItem.cart_item_id);
-                if (existingItemIndex !== -1) {
-                    state.items[existingItemIndex] = newItem;
-                } else {
-                    state.items.push(newItem);
+                if (!Array.isArray(state.items)) {
+                    state.items = [];
+                }
+                if (newItem && typeof newItem === "object" && "cart_item_id" in newItem) {
+                    const existingItemIndex = state.items.findIndex(
+                        (item) => item.cart_item_id === newItem.cart_item_id
+                    );
+                    if (existingItemIndex !== -1) {
+                        state.items[existingItemIndex] = newItem;
+                    } else {
+                        state.items.push(newItem);
+                    }
                 }
             })
             .addCase(addToCart.rejected, (state, action) => {
@@ -116,10 +131,14 @@ const cartSlice = createSlice({
 
             .addCase(updateCartItem.fulfilled, (state, action) => {
                 state.loading = false;
+                if (!Array.isArray(state.items)) {
+                    state.items = [];
+                    return;
+                }
                 const index = state.items.findIndex(
                     (item) =>
                         item.cart_item_id ===
-                        action.payload.cart_item_id
+                        action.payload?.cart_item_id
                 );
 
                 if (index !== -1) {
@@ -144,8 +163,12 @@ const cartSlice = createSlice({
 
             .addCase(deleteCartItem.fulfilled, (state, action) => {
                 state.loading = false;
+                if (!Array.isArray(state.items)) {
+                    state.items = [];
+                    return;
+                }
                 state.items = state.items.filter( (item) =>
-                        item.cart_item_id !== action.payload.cart_item_id);
+                        item.cart_item_id !== action.payload?.cart_item_id);
             })
 
             .addCase(deleteCartItem.rejected, (state, action) => {

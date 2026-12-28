@@ -31,7 +31,9 @@ function Home() {
     const [toast, setToast] = useState<{ message: string; type: "error" | "success" } | null>(null);
     const navTimerRef = useRef<number | null>(null);
 
-    const cartCount = cartItems.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+    const cartCount = Array.isArray(cartItems)
+        ? cartItems.reduce((sum, item) => sum + Number(item.quantity || 0), 0)
+        : 0;
 
     useEffect(() => {
         dispatch(fetchCategories());
