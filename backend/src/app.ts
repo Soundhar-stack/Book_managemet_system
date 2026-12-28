@@ -12,6 +12,11 @@ import { coponController } from "./controllers/coponController.js";
 import { OrderController } from "./controllers/orderController.js";
 
 export const app = express();
+app.get("/", (req, res) => {
+    res.status(200).json({
+        message: "Book Management API is running successfully 🚀"
+    });
+});
 
 // Middleware
 app.use(express.json());
